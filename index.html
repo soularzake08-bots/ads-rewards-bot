@@ -1,0 +1,32 @@
+<!doctype html><html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+__AD_SCRIPT_TAG__
+<style>
+body{font-family:system-ui;background:#0f1722;color:#fff;text-align:center;padding:24px}
+button{background:#2ea6ff;border:0;color:#fff;font-size:20px;padding:16px 28px;border-radius:14px}
+button:disabled{opacity:.5}.big{font-size:42px;margin:16px 0}
+</style></head><body>
+<div>رصيدك / Balance</div><div class="big" id="pts">...</div>
+<div id="usd"></div><br>
+<button id="b" onclick="watch()">▶️ شاهد إعلان / Watch ad</button>
+<p id="msg"></p>
+<script>
+const tg=Telegram.WebApp;tg.ready();tg.expand();
+const H={'Content-Type':'application/json','X-Init':tg.initData};
+function show(d){document.getElementById('pts').textContent=d.points;
+document.getElementById('usd').textContent='≈ '+d.usd+' USDT';}
+fetch('/api/me',{headers:H}).then(r=>r.json()).then(show);
+async function watch(){
+ const b=document.getElementById('b'),m=document.getElementById('msg');
+ b.disabled=true;m.textContent='';
+ try{
+  const t=await fetch('/api/start',{method:'POST',headers:H}).then(r=>r.json());
+  if(t.error){m.textContent=t.error;b.disabled=false;return;}
+  await (__AD_SHOW_JS__);
+  const d=await fetch('/api/reward',{method:'POST',headers:H,body:JSON.stringify({t:t.token})}).then(r=>r.json());
+  if(d.error){m.textContent=d.error}else{show(d);m.textContent='+'+d.added}
+ }catch(e){m.textContent='لا يوجد إعلان الآن، عاود من بعد / No ad available, try later'}
+ setTimeout(()=>b.disabled=false,5000);
+}
+</script></body></html>
